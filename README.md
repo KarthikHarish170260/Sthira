@@ -3,6 +3,9 @@
 > **"Sthira: An Offline Discrete-Mathematical Coach for Preventive Healthcare through Automated Exercise Verification and Constraint-Based Weekly Planning"**  
 > *University Capstone Project: UBA0416 &bull; Aligned with United Nations Sustainable Development Goal 3 (SDG 3: Good Health and Well-being).*
 
+- **Live Web App (GitHub Pages):** https://karthikharish170260.github.io/Sthira/
+- **Windows Desktop Downloads (NSIS Installer & Portable `.exe`):** https://github.com/KarthikHarish170260/Sthira/releases
+
 ---
 
 ## 1. Executive Summary
