@@ -1,0 +1,75 @@
+{
+  "id": "bicep_curl",
+  "name": "Bicep Curl",
+  "category": "upper_body_pull",
+  "description": "Isolated elbow flexion movement developing bicep brachii, brachialis, and forearm stability.",
+  "targetMuscles": {
+    "primary": ["biceps_brachii", "brachialis"],
+    "secondary": ["brachioradialis"],
+    "stabilizers": ["anterior_deltoid", "wrist_flexors"]
+  },
+  "joints": {
+    "primaryAngle": "elbow_angle",
+    "secondaryAngle": "upper_arm_angle"
+  },
+  "quantisation": {
+    "lowThreshold": 55,
+    "highThreshold": 145,
+    "hysteresisBand": 5,
+    "extendedSymbol": "EXTENDED",
+    "inflectionSymbol": "INFLECTION",
+    "movingSymbol": "MOVING"
+  },
+  "automaton": {
+    "states": ["EXTENDED", "FLEXING", "TOP", "EXTENDING", "INVALID_REP"],
+    "alphabet": ["EXTENDED", "MOVING", "INFLECTION", "INVALID"],
+    "initialState": "EXTENDED",
+    "acceptingStates": ["EXTENDED"],
+    "inflectionStates": ["TOP"],
+    "deadState": "INVALID_REP",
+    "transitions": {
+      "EXTENDED": {
+        "EXTENDED": "EXTENDED",
+        "MOVING": "FLEXING",
+        "INFLECTION": "TOP",
+        "INVALID": "INVALID_REP"
+      },
+      "FLEXING": {
+        "MOVING": "FLEXING",
+        "INFLECTION": "TOP",
+        "EXTENDED": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      },
+      "TOP": {
+        "INFLECTION": "TOP",
+        "MOVING": "EXTENDING",
+        "EXTENDED": "EXTENDED",
+        "INVALID": "INVALID_REP"
+      },
+      "EXTENDING": {
+        "MOVING": "EXTENDING",
+        "EXTENDED": "EXTENDED",
+        "INFLECTION": "TOP",
+        "INVALID": "INVALID_REP"
+      },
+      "INVALID_REP": {
+        "EXTENDED": "EXTENDED",
+        "MOVING": "INVALID_REP",
+        "INFLECTION": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      }
+    },
+    "outputs": {
+      "EXTENDING": {
+        "EXTENDED": "rep_increment"
+      }
+    }
+  },
+  "formRules": [
+    "full_flexion AND upper_arm_stable"
+  ],
+  "cueMessages": {
+    "full_flexion": "Curl all the way to full flexion at the top.",
+    "upper_arm_stable": "Keep your elbows pinned to your sides; avoid swinging."
+  }
+}

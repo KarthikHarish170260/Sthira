@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sthira Exercise Configuration Schema",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "category",
+    "description",
+    "targetMuscles",
+    "quantisation",
+    "automaton",
+    "formRules",
+    "cueMessages"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "name": { "type": "string", "minLength": 2 },
+    "category": { "type": "string", "enum": ["lower_body", "upper_body_push", "upper_body_pull", "core"] },
+    "description": { "type": "string" },
+    "targetMuscles": {
+      "type": "object",
+      "required": ["primary", "secondary"],
+      "properties": {
+        "primary": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "secondary": { "type": "array", "items": { "type": "string" } },
+        "stabilizers": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "joints": {
+      "type": "object",
+      "properties": {
+        "primaryAngle": { "type": "string" },
+        "secondaryAngle": { "type": "string" }
+      }
+    },
+    "quantisation": {
+      "type": "object",
+      "required": ["lowThreshold", "highThreshold", "hysteresisBand"],
+      "properties": {
+        "lowThreshold": { "type": "number" },
+        "highThreshold": { "type": "number" },
+        "hysteresisBand": { "type": "number", "minimum": 0 }
+      }
+    },
+    "automaton": {
+      "type": "object",
+      "required": ["states", "alphabet", "initialState", "transitions"],
+      "properties": {
+        "states": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "alphabet": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "initialState": { "type": "string" },
+        "acceptingStates": { "type": "array", "items": { "type": "string" } },
+        "inflectionStates": { "type": "array", "items": { "type": "string" } },
+        "deadState": { "type": "string" },
+        "transitions": { "type": "object" },
+        "outputs": { "type": "object" }
+      }
+    },
+    "formRules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "cueMessages": {
+      "type": "object"
+    }
+  }
+}

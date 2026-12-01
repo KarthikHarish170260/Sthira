@@ -1,0 +1,76 @@
+{
+  "id": "pushup",
+  "name": "Standard Push-up",
+  "category": "upper_body",
+  "description": "Foundational upper-body horizontal pushing exercise developing pectoral, tricep, and anterior deltoid strength with rigid abdominal and spinal plank stabilization.",
+  "targetMuscles": {
+    "primary": ["pectoralis_major", "triceps_brachii"],
+    "secondary": ["anterior_deltoid", "serratus_anterior"],
+    "stabilizers": ["rectus_abdominis", "gluteus_maximus", "quadriceps"]
+  },
+  "joints": {
+    "primaryAngle": "elbow_angle",
+    "secondaryAngle": "body_plank_angle"
+  },
+  "quantisation": {
+    "lowThreshold": 90,
+    "highThreshold": 160,
+    "hysteresisBand": 5,
+    "extendedSymbol": "EXTENDED",
+    "inflectionSymbol": "INFLECTION",
+    "movingSymbol": "MOVING"
+  },
+  "automaton": {
+    "states": ["STANDING", "DESCENDING", "BOTTOM", "ASCENDING", "INVALID_REP"],
+    "alphabet": ["EXTENDED", "MOVING", "INFLECTION", "INVALID"],
+    "initialState": "STANDING",
+    "acceptingStates": ["STANDING"],
+    "inflectionStates": ["BOTTOM"],
+    "deadState": "INVALID_REP",
+    "transitions": {
+      "STANDING": {
+        "EXTENDED": "STANDING",
+        "MOVING": "DESCENDING",
+        "INFLECTION": "BOTTOM",
+        "INVALID": "INVALID_REP"
+      },
+      "DESCENDING": {
+        "MOVING": "DESCENDING",
+        "INFLECTION": "BOTTOM",
+        "EXTENDED": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      },
+      "BOTTOM": {
+        "INFLECTION": "BOTTOM",
+        "MOVING": "ASCENDING",
+        "EXTENDED": "STANDING",
+        "INVALID": "INVALID_REP"
+      },
+      "ASCENDING": {
+        "MOVING": "ASCENDING",
+        "EXTENDED": "STANDING",
+        "INFLECTION": "BOTTOM",
+        "INVALID": "INVALID_REP"
+      },
+      "INVALID_REP": {
+        "EXTENDED": "STANDING",
+        "MOVING": "INVALID_REP",
+        "INFLECTION": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      }
+    },
+    "outputs": {
+      "ASCENDING": {
+        "EXTENDED": "rep_increment"
+      }
+    }
+  },
+  "formRules": [
+    "NOT hip_sag",
+    "depth_reached OR NOT at_bottom"
+  ],
+  "cueMessages": {
+    "hip_sag": "Engage your core and squeeze your glutes to keep your body in a straight plank line.",
+    "depth_reached": "Lower your chest until your elbows form at least a 90-degree angle."
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "deadlift",
+  "name": "Deadlift (Hip Hinge)",
+  "category": "lower_body",
+  "description": "Foundational posterior-chain hip hinge exercise strengthening the glutes, hamstrings, erector spinae, and upper back while preserving a neutral spine.",
+  "targetMuscles": {
+    "primary": ["gluteus_maximus", "hamstrings"],
+    "secondary": ["erector_spinae", "quadriceps", "adductor_magnus"],
+    "stabilizers": ["core_abdominals", "latissimus_dorsi", "trapezius"]
+  },
+  "joints": {
+    "primaryAngle": "hip_hinge_angle",
+    "secondaryAngle": "knee_angle"
+  },
+  "quantisation": {
+    "lowThreshold": 100,
+    "highThreshold": 160,
+    "hysteresisBand": 5,
+    "extendedSymbol": "EXTENDED",
+    "inflectionSymbol": "INFLECTION",
+    "movingSymbol": "MOVING"
+  },
+  "automaton": {
+    "states": ["STANDING", "DESCENDING", "BOTTOM", "ASCENDING", "INVALID_REP"],
+    "alphabet": ["EXTENDED", "MOVING", "INFLECTION", "INVALID"],
+    "initialState": "STANDING",
+    "acceptingStates": ["STANDING"],
+    "inflectionStates": ["BOTTOM"],
+    "deadState": "INVALID_REP",
+    "transitions": {
+      "STANDING": {
+        "EXTENDED": "STANDING",
+        "MOVING": "DESCENDING",
+        "INFLECTION": "BOTTOM",
+        "INVALID": "INVALID_REP"
+      },
+      "DESCENDING": {
+        "MOVING": "DESCENDING",
+        "INFLECTION": "BOTTOM",
+        "EXTENDED": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      },
+      "BOTTOM": {
+        "INFLECTION": "BOTTOM",
+        "MOVING": "ASCENDING",
+        "EXTENDED": "STANDING",
+        "INVALID": "INVALID_REP"
+      },
+      "ASCENDING": {
+        "MOVING": "ASCENDING",
+        "EXTENDED": "STANDING",
+        "INFLECTION": "BOTTOM",
+        "INVALID": "INVALID_REP"
+      },
+      "INVALID_REP": {
+        "EXTENDED": "STANDING",
+        "MOVING": "INVALID_REP",
+        "INFLECTION": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      }
+    },
+    "outputs": {
+      "ASCENDING": {
+        "EXTENDED": "rep_increment"
+      }
+    }
+  },
+  "formRules": [
+    "full_hinge AND posterior_hinge AND knees_aligned"
+  ],
+  "cueMessages": {
+    "full_hinge": "Hinge your hips back until your torso approaches 45 degrees.",
+    "posterior_hinge": "Keep your shins relatively vertical; hinge at the hips instead of squatting.",
+    "knees_aligned": "Keep your knees aligned over your toes; avoid inward knee collapse."
+  }
+}

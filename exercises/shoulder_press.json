@@ -1,0 +1,76 @@
+{
+  "id": "shoulder_press",
+  "name": "Overhead Shoulder Press",
+  "category": "upper_body_push",
+  "description": "Vertical overhead pushing exercise targeting the anterior and lateral deltoids, triceps, and scapular stabilizers while maintaining a braced upright torso.",
+  "targetMuscles": {
+    "primary": ["anterior_deltoid", "lateral_deltoid"],
+    "secondary": ["triceps_brachii", "upper_pectoralis"],
+    "stabilizers": ["core_abdominals", "serratus_anterior", "upper_trapezius"]
+  },
+  "joints": {
+    "primaryAngle": "overhead_press_angle",
+    "secondaryAngle": "elbow_symmetry_diff"
+  },
+  "quantisation": {
+    "lowThreshold": 90,
+    "highThreshold": 155,
+    "hysteresisBand": 5,
+    "extendedSymbol": "OVERHEAD",
+    "inflectionSymbol": "RACKED",
+    "movingSymbol": "MOVING"
+  },
+  "automaton": {
+    "states": ["RACKED", "PRESSING", "TOP", "LOWERING", "INVALID_REP"],
+    "alphabet": ["RACKED", "MOVING", "OVERHEAD", "INVALID"],
+    "initialState": "RACKED",
+    "acceptingStates": ["RACKED"],
+    "inflectionStates": ["TOP"],
+    "deadState": "INVALID_REP",
+    "transitions": {
+      "RACKED": {
+        "RACKED": "RACKED",
+        "MOVING": "PRESSING",
+        "OVERHEAD": "TOP",
+        "INVALID": "INVALID_REP"
+      },
+      "PRESSING": {
+        "MOVING": "PRESSING",
+        "OVERHEAD": "TOP",
+        "RACKED": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      },
+      "TOP": {
+        "OVERHEAD": "TOP",
+        "MOVING": "LOWERING",
+        "RACKED": "RACKED",
+        "INVALID": "INVALID_REP"
+      },
+      "LOWERING": {
+        "MOVING": "LOWERING",
+        "RACKED": "RACKED",
+        "OVERHEAD": "TOP",
+        "INVALID": "INVALID_REP"
+      },
+      "INVALID_REP": {
+        "RACKED": "RACKED",
+        "MOVING": "INVALID_REP",
+        "OVERHEAD": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      }
+    },
+    "outputs": {
+      "LOWERING": {
+        "RACKED": "rep_increment"
+      }
+    }
+  },
+  "formRules": [
+    "full_lockout AND symmetrical_press AND torso_vertical"
+  ],
+  "cueMessages": {
+    "full_lockout": "Press the weight all the way overhead to full arm lockout.",
+    "symmetrical_press": "Press evenly with both arms; avoid leaning to one side.",
+    "torso_vertical": "Brace your core and keep your torso vertical without leaning back."
+  }
+}

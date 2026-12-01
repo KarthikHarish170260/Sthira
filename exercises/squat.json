@@ -1,0 +1,76 @@
+{
+  "id": "squat",
+  "name": "Bodyweight Squat",
+  "category": "lower_body",
+  "description": "Fundamental lower-body compound movement training knee extension, hip extension, and core stability.",
+  "targetMuscles": {
+    "primary": ["quadriceps", "gluteus_maximus"],
+    "secondary": ["hamstrings", "adductor_magnus"],
+    "stabilizers": ["core_abdominals", "erector_spinae"]
+  },
+  "joints": {
+    "primaryAngle": "knee_angle",
+    "secondaryAngle": "hip_angle"
+  },
+  "quantisation": {
+    "lowThreshold": 95,
+    "highThreshold": 155,
+    "hysteresisBand": 4,
+    "extendedSymbol": "EXTENDED",
+    "inflectionSymbol": "INFLECTION",
+    "movingSymbol": "MOVING"
+  },
+  "automaton": {
+    "states": ["STANDING", "DESCENDING", "BOTTOM", "ASCENDING", "INVALID_REP"],
+    "alphabet": ["EXTENDED", "MOVING", "INFLECTION", "INVALID"],
+    "initialState": "STANDING",
+    "acceptingStates": ["STANDING"],
+    "inflectionStates": ["BOTTOM"],
+    "deadState": "INVALID_REP",
+    "transitions": {
+      "STANDING": {
+        "EXTENDED": "STANDING",
+        "MOVING": "DESCENDING",
+        "INFLECTION": "BOTTOM",
+        "INVALID": "INVALID_REP"
+      },
+      "DESCENDING": {
+        "MOVING": "DESCENDING",
+        "INFLECTION": "BOTTOM",
+        "EXTENDED": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      },
+      "BOTTOM": {
+        "INFLECTION": "BOTTOM",
+        "MOVING": "ASCENDING",
+        "EXTENDED": "STANDING",
+        "INVALID": "INVALID_REP"
+      },
+      "ASCENDING": {
+        "MOVING": "ASCENDING",
+        "EXTENDED": "STANDING",
+        "INFLECTION": "BOTTOM",
+        "INVALID": "INVALID_REP"
+      },
+      "INVALID_REP": {
+        "EXTENDED": "STANDING",
+        "MOVING": "INVALID_REP",
+        "INFLECTION": "INVALID_REP",
+        "INVALID": "INVALID_REP"
+      }
+    },
+    "outputs": {
+      "ASCENDING": {
+        "EXTENDED": "rep_increment"
+      }
+    }
+  },
+  "formRules": [
+    "depth_reached AND NOT knee_valgus AND torso_upright"
+  ],
+  "cueMessages": {
+    "depth_reached": "Descend until your thighs are parallel to the floor.",
+    "knee_valgus": "Knees caving inward! Push your knees outward over your toes.",
+    "torso_upright": "Keep your chest lifted and torso upright."
+  }
+}

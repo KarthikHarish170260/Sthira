@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build & Package outputs
+dist/
+dist-electron/
+coverage/
+
+# Temporary / local files
+temp_extracted/
+*.log
+*.docx
+.DS_Store
+Thumbs.db
