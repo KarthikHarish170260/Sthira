@@ -11,6 +11,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import CalibrationWizard from './CalibrationWizard.jsx';
+import { readStorage, writeStorage } from '../../../core/storage/clientStorage.js';
 
 export default function SettingsView() {
   const [showWizard, setShowWizard] = useState(false);
@@ -28,14 +29,12 @@ export default function SettingsView() {
   useEffect(() => {
     async function loadSettings() {
       try {
-        if (typeof window !== 'undefined' && window.sthiraApi?.storage) {
-          const res = await window.sthiraApi.storage.get('settings');
-          if (res) {
-            if (res.hudEnabled !== undefined) setHudEnabled(res.hudEnabled);
-            if (res.audioEnabled !== undefined) setAudioEnabled(res.audioEnabled);
-            if (res.calibration) {
-              setCalibrations((prev) => ({ ...prev, ...res.calibration }));
-            }
+        const res = await readStorage('settings');
+        if (res) {
+          if (res.hudEnabled !== undefined) setHudEnabled(res.hudEnabled);
+          if (res.audioEnabled !== undefined) setAudioEnabled(res.audioEnabled);
+          if (res.calibration) {
+            setCalibrations((prev) => ({ ...prev, ...res.calibration }));
           }
         }
       } catch (err) {
@@ -49,10 +48,8 @@ export default function SettingsView() {
   const saveSettings = async (updated) => {
     setSaveStatus('Saving...');
     try {
-      if (typeof window !== 'undefined' && window.sthiraApi?.storage) {
-        await window.sthiraApi.storage.set('settings', updated);
-      }
-      setSaveStatus('Saved atomically!');
+      await writeStorage('settings', updated);
+      setSaveStatus('Saved offline!');
       setTimeout(() => setSaveStatus(''), 2000);
     } catch (err) {
       console.warn('[SettingsView] Failed to save settings:', err);

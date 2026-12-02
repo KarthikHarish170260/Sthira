@@ -23,6 +23,7 @@ import { ExerciseRuleValidator } from '../../../core/discrete/logic.js';
 import { SyntheticPoseSimulator, SimulationMode } from '../../../core/pose/simulator.js';
 import { getLocalPoseLandmarker } from '../../../core/pose/mediapipeLoader.js';
 import { SoundEngine } from '../../../core/audio/sound.js';
+import { appendSession } from '../../../core/storage/clientStorage.js';
 import SkeletonCanvas from './SkeletonCanvas.jsx';
 import DfaVisualizer from './DfaVisualizer.jsx';
 import PostSetModal from './PostSetModal.jsx';
@@ -79,6 +80,7 @@ export default function CoachView() {
   const filterRef = useRef(null);
   const ringBufferRef = useRef(new TypedRingBuffer(60));
   const simulatorRef = useRef(null);
+  const triggeredCuesRef = useRef(new Set());
 
   // Initialize / Switch Exercise Pipeline
   useEffect(() => {
@@ -268,6 +270,9 @@ export default function CoachView() {
         );
       }
       formStatusRef.current = { valid: formCheck.passed };
+      if (isActive && Array.isArray(formCheck.failedPredicates) && formCheck.failedPredicates.length > 0) {
+        formCheck.failedPredicates.forEach((pred) => triggeredCuesRef.current.add(pred));
+      }
 
       // Performance Inference Timing
       const inferenceDuration = performance.now() - frameStart;
@@ -333,6 +338,7 @@ export default function CoachView() {
     if (quantizerRef.current) quantizerRef.current.reset();
     if (filterRef.current) filterRef.current.reset();
     if (ringBufferRef.current) ringBufferRef.current.clear();
+    triggeredCuesRef.current.clear();
     setCurrentState(currentExercise?.automaton?.initialState || 'STANDING');
     setLastTransition(null);
   };
@@ -343,28 +349,24 @@ export default function CoachView() {
   };
 
   const handleSaveSession = async () => {
+    const now = Date.now();
     const summary = {
-      id: `sess-${Date.now()}`,
+      id: `sess-${now}`,
       exerciseId: currentExercise.id,
       exerciseName: currentExercise.name,
-      timestamp: new Date().toISOString(),
+      timestamp: now,
+      isoTimestamp: new Date(now).toISOString(),
       durationSec: elapsedSec,
       repsCounted: repsCount,
       invalidReps: invalidRepsCount,
-      formScore: repsCount + invalidRepsCount > 0 ? Math.round((repsCount / (repsCount + invalidRepsCount)) * 100) : 100
+      formScore: repsCount + invalidRepsCount > 0 ? Math.round((repsCount / (repsCount + invalidRepsCount)) * 100) : 100,
+      cuesTriggered: Array.from(triggeredCuesRef.current)
     };
 
     try {
-      if (typeof window !== 'undefined' && window.sthiraApi?.storage) {
-        const stored = await window.sthiraApi.storage.get('sessions');
-        const updated = {
-          ...stored,
-          sessions: [summary, ...(stored.sessions || [])]
-        };
-        await window.sthiraApi.storage.set('sessions', updated);
-      }
+      await appendSession(summary);
     } catch (err) {
-      console.warn('[CoachView] Failed to save session via IPC storage:', err);
+      console.warn('[CoachView] Failed to save session:', err);
     }
 
     setShowSummaryModal(false);

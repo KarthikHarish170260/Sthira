@@ -216,11 +216,85 @@ export const Recurrences = {
         dose,
         fitness: Number(fitness.toFixed(2)),
         fatigue: Number(fatigue.toFixed(2)),
-        preparedness: Number(preparedness.toFixed(2))
+        preparedness: Number(preparedness.toFixed(2)),
+        performance: Number(preparedness.toFixed(2))
       });
     }
 
     return trajectory;
+  },
+
+  /**
+   * Time-constant parameterized Banister Impulse-Response model used by History & Analytics.
+   * Converts continuous time constants (tauFitness, tauFatigue in days) to discrete
+   * exponential decay rates lambda = exp(-1 / tau).
+   *
+   * @param {object} [config]
+   * @param {number[]} [config.dailyTrainingDose=[]] - Training dose / rep volume per day
+   * @param {number} [config.tauFitness=42] - Fitness decay time constant in days
+   * @param {number} [config.tauFatigue=7] - Fatigue decay time constant in days
+   * @param {number} [config.kFitness=1.0] - Fitness gain multiplier
+   * @param {number} [config.kFatigue=2.0] - Fatigue gain multiplier
+   * @returns {{
+   *   days: Array<{ day: number, dose: number, fitness: number, fatigue: number, preparedness: number, performance: number }>,
+   *   peakPerformanceDay: number,
+   *   maxPerformance: number,
+   *   currentFitness: number,
+   *   currentFatigue: number,
+   *   currentPerformance: number,
+   *   overtrainingRisk: boolean
+   * }}
+   */
+  banisterModel({
+    dailyTrainingDose = [],
+    tauFitness = 42,
+    tauFatigue = 7,
+    kFitness = 1.0,
+    kFatigue = 2.0
+  } = {}) {
+    const doses = Array.isArray(dailyTrainingDose) ? dailyTrainingDose : [];
+    const safeTauFitness = Math.max(1, Number(tauFitness) || 42);
+    const safeTauFatigue = Math.max(1, Number(tauFatigue) || 7);
+
+    const lambdaP = Math.exp(-1 / safeTauFitness);
+    const lambdaF = Math.exp(-1 / safeTauFatigue);
+
+    const days = this.simulateBanisterModel(doses, {
+      lambdaP,
+      lambdaF,
+      kP: kFitness,
+      kF: kFatigue
+    });
+
+    let peakPerformanceDay = 1;
+    let maxPerformance = -Infinity;
+    for (const pt of days) {
+      if (pt.performance > maxPerformance) {
+        maxPerformance = pt.performance;
+        peakPerformanceDay = pt.day;
+      }
+    }
+    if (days.length === 0) {
+      maxPerformance = 0;
+    }
+
+    // Evaluate overload at the end of the active training window (mid-point if 14-day projection) or last day
+    const todayIdx = days.length >= 14 ? 6 : Math.max(0, days.length - 1);
+    const currentDay = days[todayIdx] || { fitness: 0, fatigue: 0, performance: 0 };
+    const overtrainingRisk =
+      currentDay.fitness > 0
+        ? currentDay.fatigue >= 2.5 * currentDay.fitness
+        : currentDay.fatigue > 0;
+
+    return {
+      days,
+      peakPerformanceDay,
+      maxPerformance: Number(maxPerformance.toFixed(2)),
+      currentFitness: currentDay.fitness,
+      currentFatigue: currentDay.fatigue,
+      currentPerformance: currentDay.performance,
+      overtrainingRisk
+    };
   },
 
   /**
@@ -282,17 +356,28 @@ export const LinearRecurrenceSolver = {
       isComplex: res.roots.isComplex,
       coefficients: [res.constants.C1, res.constants.C2],
       closedForm: res.closedForm,
-      unroll: (n) => Recurrences.simulateSecondOrderIterative(c1, c2, a0, a1, n),
+      unroll: (n) => Recurrences.iterateSecondOrder(c1, c2, a0, a1, n),
       rootsDescription: res.roots.isRepeated ? 'Repeated Real Root' : res.roots.isComplex ? 'Complex Conjugate Roots' : 'Distinct Real Roots'
     };
   }
 };
 
 export const OverloadRecurrence = {
-  solveAffine: (a, b, L0) => ({
-    closedForm: (n) => Recurrences.solveAffineOverload(a, b, L0, n).closedFormLoad,
-    unroll: (n) => Recurrences.solveAffineOverload(a, b, L0, n).iterativeLoad
-  })
+  solveAffine: (a, b, L0) => {
+    const { closedForm } = Recurrences.solveAffineOverload(a, b, L0);
+    return {
+      closedForm,
+      unroll: (n) => {
+        const values = [L0];
+        let curr = L0;
+        for (let i = 1; i <= n; i++) {
+          curr = a * curr + b;
+          values.push(curr);
+        }
+        return values[n];
+      }
+    };
+  }
 };
 
 export const BanisterImpulseResponse = {
